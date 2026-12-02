@@ -1,14 +1,18 @@
 {% extends "base.html" %}
-{% block content %}
-<div class="panel narrow">
-  <h2>Log in</h2>
-  <p class="muted">Residents and staff both log in here — you are sent to the right portal
-     automatically.</p>
-  <form method="post" action="/login">
-    <label>Email<input type="email" name="email" value="{{ email or '' }}" required autofocus></label>
-    <label>Password<input type="password" name="password" required></label>
-    <button class="btn" type="submit">Log in</button>
-  </form>
-  <p class="muted">No account? <a href="/register">Register as a resident</a>.</p>
-</div>
+{% block main %}
+<section class="auth">
+  <div class="signin">
+    {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+    {% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+    <h2>Log in</h2>
+    <p class="muted">Residents and staff both log in here — you are sent to the right portal
+       automatically.</p>
+    <form method="post" action="/login">
+      <label>Email<input type="email" name="email" value="{{ email or '' }}" required autofocus></label>
+      <label>Password<input type="password" name="password" required></label>
+      <button class="btn" type="submit">Log in</button>
+    </form>
+    <p class="muted">No account? <a href="/register">Register as a resident</a>.</p>
+  </div>
+</section>
 {% endblock %}

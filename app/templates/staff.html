@@ -16,7 +16,7 @@
   </thead>
   <tbody>
   {% for c in queue %}
-    <tr data-id="{{ c.id }}">
+    <tr data-id="{{ c.id }}" class="p-{{ c.priority_band|lower }}">
       <td class="pos"><strong>{{ loop.index }}</strong></td>
       <td>{{ c.id }}</td>
       <td><a href="/complaints/{{ c.id }}"><strong>{{ c.defect_name }}</strong></a></td>

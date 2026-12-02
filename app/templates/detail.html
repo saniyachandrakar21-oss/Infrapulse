@@ -26,6 +26,7 @@
       {% if position %}<dt>Queue position</dt><dd>#{{ position }} in the
         {{ c.category }} queue</dd>{% endif %}
     </dl>
+    <div class="meter {{ c.priority_band|lower }}" style="--w:{{ [c.priority_score, 100]|min }}%"><span></span></div>
     <p class="formula">{{ c.explanation }}</p>
 
     {% if user.role == 'staff' and next_status %}

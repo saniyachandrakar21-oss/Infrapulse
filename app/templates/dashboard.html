@@ -6,8 +6,11 @@
 </div>
 
 {% if not complaints %}
-  <div class="panel"><p class="muted">Nothing reported yet. Upload a photograph of a defect
-    and it will be identified and queued automatically.</p></div>
+  <div class="panel">
+    <p class="muted">Nothing reported yet. Upload a photograph of a defect and it will be
+      identified and queued automatically.</p>
+    <a class="btn" href="/complaints/new">Report your first defect</a>
+  </div>
 {% else %}
 <table class="grid" id="mine">
   <thead>
@@ -16,7 +19,7 @@
   </thead>
   <tbody>
   {% for c in complaints %}
-    <tr data-id="{{ c.id }}" class="{{ 'resolved' if c.status == 'Resolved' else '' }}">
+    <tr data-id="{{ c.id }}" class="p-{{ c.priority_band|lower }} {{ 'resolved' if c.status == 'Resolved' else '' }}">
       <td>{{ c.id }}</td>
       <td><strong>{{ c.defect_name }}</strong></td>
       <td>{{ c.category }}</td>
