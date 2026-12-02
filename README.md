@@ -11,6 +11,7 @@ the photograph, and places it in the correct staff queue at the correct position
 manual categorisation or re-sorting at any point.
 
 ---
+<img width="878" height="494" alt="image" src="https://github.com/user-attachments/assets/f662c33e-ec40-4b94-a283-cf3adb25a0f1" />
 
 ## What it does
 
@@ -58,6 +59,9 @@ uvicorn app.main:app --reload
 Open <http://127.0.0.1:8000>.
 
 ### Accounts
+<img align="right" src="https://github.com/user-attachments/assets/159ba49a-230d-40da-807d-fd8754ec21d6" alt="image" width="350">
+
+
 
 Residents register themselves at `/register`.
 
