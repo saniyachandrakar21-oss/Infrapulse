@@ -1,177 +1,41 @@
-<div align="center">
-
 # InfraPulse
+🔗<https://infrapulse-d7rs.onrender.com>
 
-**Photo-based defect detection and priority maintenance routing**
+**Photo-Based Defect Detection & Priority Maintenance Web System**
+Team: **Shauryas** — Takneek'26
 
-A resident photographs a building defect. InfraPulse identifies it, scores how urgent it is,
-and places it in the right maintenance queue, with no manual sorting at any stage.
-
-[![Live demo](https://img.shields.io/badge/Live%20demo-infrapulse--d7rs.onrender.com-0D5C63?style=for-the-badge)](https://infrapulse-d7rs.onrender.com)
-
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
-
-Team **Shauryas** · Takneek'26
-
-<br>
-
-<img src="docs/screenshots/01-landing.png" alt="InfraPulse landing page with the sign-in card" width="900">
-
-</div>
-
-> **Note:** the live demo runs on Render's free tier, which sleeps after 15 minutes without
-> visitors. The first visit can take around 50 seconds to wake it.
+A resident photographs a building defect and submits it. InfraPulse identifies the defect,
+classifies it into a maintenance category, scores how urgent it is from what is visible in
+the photograph, and places it in the correct staff queue at the correct position — with no
+manual categorisation or re-sorting at any point.
 
 ---
 
-## Contents
+## What it does
 
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [How it works](#how-it-works)
-- [Model performance](#model-performance)
-- [How priority is calculated](#how-priority-is-calculated)
-- [Getting started](#getting-started)
-- [Configuration](#configuration)
-- [Training the model](#training-the-model)
-- [API](#api)
-- [Project layout](#project-layout)
-- [Tests](#tests)
-- [Compliance with the problem statement](#compliance-with-the-problem-statement)
-- [Known limitations](#known-limitations)
-- [Authors](#authors)
-
----
-
-## Features
-
-| | |
+| Stage | Behaviour |
 |---|---|
-| **Two portals** | Separate sign-in for residents and for maintenance staff |
-| **Automatic detection** | A fine-tuned CNN identifies the visible defect from the photograph |
-| **Automatic classification** | Each defect is mapped to Structural, Functional or Performance |
-| **Priority scoring** | Urgency is computed from visible severity and visible extent |
-| **Priority-ordered queues** | Complaints enter the right category queue at the right position |
-| **Live status tracking** | Submitted → Assigned → In Progress → Resolved, updating without a reload |
-| **Resident history** | Resolved complaints leave the live queue but stay in the resident's history |
+| Register / login | Separate portals for residents and staff |
+| Submit | Name, address/location, description, photograph |
+| Detect | Our fine-tuned CNN identifies the visible defect |
+| Classify | Defect is mapped to Structural / Functional / Performance |
+| Prioritise | Score computed from visible severity and visible extent |
+| Route | Complaint enters that category's queue, in priority order |
+| Track | Submitted → Assigned → In Progress → Resolved |
+| Resolve | Leaves the live queue, stays in the resident's history |
 
 **Defect → category routing**
 
 | Defect | Category |
 |---|---|
 | Spalling | Structural |
-| Stagnant water | Functional |
-| Cracked tiles | Performance |
-| Paint peeling | Performance |
-
-Each staff account sees and acts on **only** its own category's queue.
+| Stagnant Water | Functional |
+| Cracked Tiles | Performance |
+| Paint Peeling | Performance |
 
 ---
 
-## Screenshots
-
-> Screenshots were captured with sample data.
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/02-login.png" alt="Log in page"></td>
-    <td width="50%"><img src="docs/screenshots/03-report-defect.png" alt="Report a defect form"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Log in</b><br>One page for residents and staff</td>
-    <td align="center"><b>Report a defect</b><br>The system reads type and urgency from the photo</td>
-  </tr>
-</table>
-
-**Staff queue**, ordered by priority score with a coloured edge for each priority band:
-
-<img src="docs/screenshots/05-staff-queue.png" alt="Structural staff queue ordered by priority" width="900">
-
-**Resident dashboard**, with queue position and status for every complaint:
-
-<img src="docs/screenshots/04-my-complaints.png" alt="My complaints page" width="900">
-
-**On a phone:**
-
-<img src="docs/screenshots/06-mobile.png" alt="Landing page on a phone" width="260">
-
----
-
-## How it works
-
-```mermaid
-flowchart LR
-    A["Resident uploads<br>a photograph"] --> B["CNN detects<br>the defect"]
-    B --> C["Mapped to a category<br>Structural · Functional · Performance"]
-    C --> D["Priority score from<br>severity and extent"]
-    D --> E["Placed in the staff queue<br>in priority order"]
-    E --> F["Submitted → Assigned →<br>In Progress → Resolved"]
-```
-
-| Stage | Behaviour |
-|---|---|
-| Register / login | Separate portals for residents and staff |
-| Submit | Name, address or location, description, photograph |
-| Detect | Our fine-tuned CNN identifies the visible defect |
-| Classify | The defect is mapped to Structural / Functional / Performance |
-| Prioritise | Score computed from visible severity and visible extent |
-| Route | The complaint enters that category's queue, in priority order |
-| Track | Submitted → Assigned → In Progress → Resolved |
-| Resolve | Leaves the live queue, stays in the resident's history |
-
----
-
-## Model performance
-
-Evaluated on a held-out test split of 819 images.
-
-| Metric | Result |
-|---|---|
-| Test accuracy | **98.0%** |
-| Macro F1 | **97.9%** |
-
-| Defect | Precision | Recall | F1 | Test images |
-|---|---|---|---|---|
-| Cracked tiles | 98.3% | 97.8% | 98.1% | 181 |
-| Paint peeling | 97.3% | 99.1% | 98.2% | 220 |
-| Spalling | 97.0% | 94.2% | 95.6% | 173 |
-| Stagnant water | 99.2% | 100% | 99.6% | 245 |
-
-The confusion matrix is in [`model/confusion_matrix.png`](model/confusion_matrix.png) and the
-raw scores are in [`model/metrics.json`](model/metrics.json). See
-[Known limitations](#known-limitations) for how to read these numbers.
-
----
-
-## How priority is calculated
-
-```
-priority_score = 100 × base_weight × (0.5 × severity + 0.5 × extent)
-```
-
-- **severity** (0–1): measured inside the defect region only: local contrast, edge
-  density, and how far the region's intensity deviates from the surrounding surface.
-- **extent** (0–1): the fraction of the photograph the defect occupies, obtained by
-  running **Grad-CAM** on our own trained network and thresholding the resulting heatmap.
-  No second model and no extra annotation is required.
-- **base_weight**: `cracked_tiles` 1.00, `paint_peeling` 0.75, `spalling` 1.00,
-  `stagnant_water` 1.00. Because each category owns a separate queue, a base weight only
-  ever affects ordering *within* a category; Performance is the only category with two
-  defect types, and the problem statement fixes cracked tiles above paint peeling.
-
-Equal scores are broken by submission time, oldest first.
-
-Every value is computed from the submitted photograph at request time. The formula is
-deterministic: the same photograph always produces the same score, and the queue sorts
-by exactly this number. `app/ml/priority.py` is the single source of truth.
-
----
-
-## Getting started
+## Setup
 
 Requires Python 3.10 or newer.
 
@@ -180,7 +44,7 @@ Requires Python 3.10 or newer.
 pip install -r requirements.txt
 
 # 2. put the trained model in place
-#    (produced by InfraPulse_Train.ipynb, see "Training the model" below)
+#    (produced by InfraPulse_Train.ipynb — see "Training the model" below)
 #    model/infrapulse_model.pt
 
 # 3. create the three staff accounts, one per category
@@ -204,25 +68,17 @@ Staff accounts are created by `seed_staff.py`:
 | functional@infrapulse.local | Functional |
 | performance@infrapulse.local | Performance |
 
-The default password is `staff1234`; override it with the `STAFF_PASSWORD` environment
-variable. Change it before any real deployment.
+Default password `staff1234`, override with the `STAFF_PASSWORD` environment variable.
+Each staff account can see and act on **only** its own category's queue.
 
-### Deployment
-
-The app ships with a `Dockerfile` and a `render.yaml` for [Render](https://render.com).
-See [`DEPLOY.md`](DEPLOY.md) for step-by-step hosting instructions and a Cloudflare Tunnel
-fallback.
-
----
-
-## Configuration
+### Configuration
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `INFRAPULSE_MODEL` | `model/infrapulse_model.pt` | Trained checkpoint |
 | `INFRAPULSE_DB` | `infrapulse.db` | SQLite database file |
 | `INFRAPULSE_UPLOADS` | `uploads` | Submitted photographs |
-| `INFRAPULSE_SECRET` | random per start | Session signing key. **Set this in production** |
+| `INFRAPULSE_SECRET` | random per start | Session signing key — **set this in production** |
 | `STAFF_PASSWORD` | `staff1234` | Password for seeded staff accounts |
 
 ---
@@ -238,57 +94,27 @@ Drop `infrapulse_model.pt` into `model/` and restart the server.
 
 ---
 
-## API
-
-| Endpoint | Purpose |
-|---|---|
-| `GET /health` | Confirms the model is loaded and serving |
-| `GET /api/queue/{category}` | Live queue for a category, in priority order |
-| `GET /api/my-complaints` | The signed-in resident's complaints and queue positions |
-
-The portals poll these so queues update on their own as new complaints arrive.
-
----
-
-## Project layout
+## How priority is calculated
 
 ```
-InfraPulse_Train.ipynb        dataset assembly, training, evaluation (run in Google Colab)
-InfraPulse_Presentation.pptx  project presentation
-documentation_descon.pdf      the full report: approach, detection logic, priority method,
-                              evaluation results, limitations, suggested improvements
-DEPLOY.md                     hosting instructions
-app/
-  main.py                  FastAPI routes: both portals and the JSON API
-  db.py                    SQLite schema, queue ordering, status pipeline
-  security.py              PBKDF2 password hashing (standard library only)
-  ml/
-    analyzer.py            model loading, classification, Grad-CAM, severity
-    priority.py            the documented priority formula
-  templates/               server-rendered pages
-  static/style.css         interface styles
-model/
-  infrapulse_model.pt      the trained checkpoint
-  metrics.json             evaluation scores
-  confusion_matrix.png     test-set confusion matrix
-docs/screenshots/          interface screenshots used in this README
-uploads/                   submitted photographs
-seed_staff.py              creates the three staff accounts
-test_e2e.py                end-to-end test suite
+priority_score = 100 × base_weight × (0.5 × severity + 0.5 × extent)
 ```
 
----
+- **severity** (0–1) — measured inside the defect region only: local contrast, edge
+  density, and how far the region's intensity deviates from the surrounding surface.
+- **extent** (0–1) — the fraction of the photograph the defect occupies, obtained by
+  running **Grad-CAM** on our own trained network and thresholding the resulting heatmap.
+  No second model and no extra annotation is required.
+- **base_weight** — `cracked_tiles` 1.00, `paint_peeling` 0.75, `spalling` 1.00,
+  `stagnant_water` 1.00. Because each category owns a separate queue, a base weight only
+  ever affects ordering *within* a category; Performance is the only category with two
+  defect types, and the problem statement fixes cracked tiles above paint peeling.
 
-## Tests
+Equal scores are broken by submission time, oldest first.
 
-```bash
-python test_e2e.py
-```
-
-Covers the priority formula, registration and submission, defect → category routing,
-queue ordering, automatic placement of new complaints, category isolation between staff,
-the forward-only status pipeline, and removal of resolved complaints from the live queue
-while retaining them in the resident's history.
+Every value is computed from the submitted photograph at request time. The formula is
+deterministic — the same photograph always produces the same score — and the queue sorts
+by exactly this number. `app/ml/priority.py` is the single source of truth.
 
 ---
 
@@ -306,6 +132,58 @@ while retaining them in the resident's history.
 
 ---
 
+## Project layout
+
+```
+InfraPulse_Train.ipynb   dataset assembly, training, evaluation (run in Google Colab)
+DOCUMENTATION.md         the full report: approach, detection logic, priority method,
+                         evaluation results, limitations, suggested improvements
+DEPLOY.md                hosting instructions
+app/
+  main.py              FastAPI routes — both portals and the JSON API
+  db.py                SQLite schema, queue ordering, status pipeline
+  security.py          PBKDF2 password hashing (standard library only)
+  ml/
+    analyzer.py        model loading, classification, Grad-CAM, severity
+    priority.py        the documented priority formula
+  templates/           server-rendered pages
+  static/style.css
+model/
+  infrapulse_model.pt  the trained checkpoint
+  metrics.json         evaluation scores
+  confusion_matrix.png test-set confusion matrix
+uploads/               submitted photographs
+seed_staff.py          creates the three staff accounts
+test_e2e.py            end-to-end test suite
+```
+
+---
+
+## Tests
+
+```bash
+python test_e2e.py
+```
+
+Covers the priority formula, registration and submission, defect→category routing,
+queue ordering, automatic placement of new complaints, category isolation between staff,
+the forward-only status pipeline, and removal of resolved complaints from the live queue
+while retaining them in the resident's history.
+
+---
+
+## API
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Confirms the model is loaded and serving |
+| `GET /api/queue/{category}` | Live queue for a category, in priority order |
+| `GET /api/my-complaints` | The signed-in resident's complaints and queue positions |
+
+The portals poll these so queues update on their own as new complaints arrive.
+
+---
+
 ## Known limitations
 
 - Training images come from several public datasets with different capture conditions, so
@@ -320,4 +198,4 @@ while retaining them in the resident's history.
 
 ## Authors
 
-Saniya, Tanu and Harshita
+Saniya, Tanu and Harshita 
