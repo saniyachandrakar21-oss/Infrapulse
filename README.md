@@ -193,3 +193,9 @@ The portals poll these so queues update on their own as new complaints arrive.
 - Grad-CAM gives a coarse localisation, so extent is approximate for small thin defects.
 - Uploaded photographs are stored on local disk; on an ephemeral host they do not survive
   a restart.
+
+---
+
+## Authors
+
+Saniya, Tanu and Harshita 
