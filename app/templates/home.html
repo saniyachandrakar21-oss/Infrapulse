@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Photo-based defect reporting and maintenance prioritization</h1>
+      <p class="lede">Residents submit a photograph of a building defect. InfraPulse identifies it,
+         scores its urgency and routes it to the right maintenance team.</p>
+      <ul class="facts">
+        <li>Automatic detection</li>
+        <li>Priority-ordered queues</li>
+        <li>Live status tracking</li>
+      </ul>
+    </div>
+
+    <div class="signin">
+      {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+      {% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+      <h2>Sign in to InfraPulse</h2>
+      <div class="opt">
+        <b>Residents</b>
+        <span>Report a defect and follow its progress.</span>
+        <a class="btn block" href="/login">User Login</a>
+      </div>
+      <div class="opt">
+        <b>Maintenance staff</b>
+        <span>Review and update your category's queue.</span>
+        <a class="btn dark block" href="/login">Staff Login</a>
+      </div>
+      <p class="note">New here? <a href="/register">Create a resident account</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
