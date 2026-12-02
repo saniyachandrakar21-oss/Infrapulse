@@ -2,7 +2,8 @@
 🔗<https://infrapulse-d7rs.onrender.com>
 
 **Photo-Based Defect Detection & Priority Maintenance Web System**
-Team: **Shauryas** — Takneek'26
+---
+
 
 A resident photographs a building defect and submits it. InfraPulse identifies the defect,
 classifies it into a maintenance category, scores how urgent it is from what is visible in
@@ -196,6 +197,7 @@ The portals poll these so queues update on their own as new complaints arrive.
 
 ---
 
-## Authors
 
-Saniya, Tanu and Harshita 
+**Authors:**
+---
+Saniya, Tanu and Harshita (Team Shaurya's_Takneek'26)
